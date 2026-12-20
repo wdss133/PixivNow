@@ -35,11 +35,17 @@ export default defineEventHandler(async (event) => {
   const headers = buildPixivHeaders(event)
   const body = event.method !== 'GET' ? await readRawBody(event) : undefined
 
+  const targetUrl = new URL(
+    reqUrl.pathname + reqUrl.search,
+    'https://www.pixiv.net/'
+  )
+  const relayBase = process.env.PIXIV_RELAY_BASE
+  const upstreamUrl = relayBase
+    ? relayBase.replace(/\/$/, '') + '/api/pixiv' + targetUrl.pathname + targetUrl.search
+    : targetUrl.toString()
+
   return proxyPass(event, {
-    url: new URL(
-      reqUrl.pathname + reqUrl.search,
-      'https://www.pixiv.net/'
-    ).toString(),
+    url: upstreamUrl,
     method: event.method,
     headers,
     body,
