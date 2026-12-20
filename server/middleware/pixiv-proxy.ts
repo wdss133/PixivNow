@@ -41,7 +41,9 @@ export default defineEventHandler(async (event) => {
   )
   const relayBase = process.env.PIXIV_RELAY_BASE
   const upstreamUrl = relayBase
-    ? relayBase.replace(/\/$/, '') + '/api/pixiv' + targetUrl.pathname + targetUrl.search
+    ? relayBase.replace(/\/$/, '') +
+      '/api?h=www.pixiv.net&p=' +
+      encodeURIComponent(targetUrl.pathname + targetUrl.search)
     : targetUrl.toString()
 
   return proxyPass(event, {
