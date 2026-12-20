@@ -99,6 +99,10 @@ export function buildPixivHeaders(event: H3Event): Record<string, string> {
   if (csrfToken) {
     headers['x-csrf-token'] = csrfToken
   }
+  const relayKey = process.env.PIXIV_RELAY_KEY
+  if (relayKey) {
+    headers['x-relay-key'] = relayKey
+  }
   delete headers['authorization']
   // host is auto-set by fetch from URL; forbidden header in edge runtimes
   delete headers['host']
@@ -151,7 +155,9 @@ export async function pixivFetch(
 
   const relayBase = process.env.PIXIV_RELAY_BASE
   const requestUrl = relayBase
-    ? relayBase.replace(/\/$/, '') + '/api/pixiv' + url.pathname + url.search
+    ? relayBase.replace(/\/$/, '') +
+      '/api?h=www.pixiv.net&p=' +
+      encodeURIComponent(url.pathname + url.search)
     : url.toString()
 
   const response = await proxyAwareFetch(requestUrl, {
