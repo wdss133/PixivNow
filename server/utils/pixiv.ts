@@ -149,7 +149,12 @@ export async function pixivFetch(
     })
   }
 
-  const response = await proxyAwareFetch(url.toString(), {
+  const relayBase = process.env.PIXIV_RELAY_BASE
+  const requestUrl = relayBase
+    ? relayBase.replace(/\/$/, '') + '/api/pixiv' + url.pathname + url.search
+    : url.toString()
+
+  const response = await proxyAwareFetch(requestUrl, {
     method,
     headers,
     body,
